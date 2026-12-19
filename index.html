@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MY WORLD - Airplane Shooter</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #070b0a;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+header {
+    padding: 22px;
+    text-align: center;
+    background: #101816;
+    border-bottom: 1px solid #00ff99;
+}
+
+header h1 {
+    color: #00ff99;
+    letter-spacing: 4px;
+    font-size: 28px;
+}
+
+header p {
+    color: #899b93;
+    margin-top: 7px;
+    font-size: 12px;
+}
+
+/* NAVIGATION */
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px;
+}
+
+button {
+    border: 1px solid #00ff99;
+    background: #111b17;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #00ff99;
+    color: black;
+}
+
+.page {
+    display: none;
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.page.active {
+    display: block;
+}
+
+/* PROFILE */
+
+.profile {
+    background: #111a16;
+    border: 1px solid #1c4835;
+    border-radius: 18px;
+    padding: 25px;
+    line-height: 2;
+}
+
+h2 {
+    color: #00ff99;
+    margin-bottom: 15px;
+}
+
+.profile p {
+    color: #c2d0c9;
+}
+
+.tag {
+    display: inline-block;
+    padding: 8px 13px;
+    margin: 5px;
+    background: #153d2c;
+    color: #00ff99;
+    border-radius: 20px;
+}
+
+/* GAME HEADER */
+
+.game-heading {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.game-heading h2 {
+    font-size: 25px;
+    letter-spacing: 2px;
+}
+
+.game-heading p {
+    color: #8b9d95;
+    font-size: 13px;
+}
+
+/* GAME STATS */
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.stat-box {
+    background: #111a16;
+    border: 1px solid #1c4835;
+    border-radius: 12px;
+    padding: 12px 22px;
+    text-align: center;
+    min-width: 115px;
+}
+
+.stat-box small {
+    display: block;
+    color: #81948a;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.stat-box strong {
+    color: #00ff99;
+    font-size: 22px;
+}
+
+/* GAME AREA */
+
+#gameArea {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 550px;
+    margin: auto;
+    overflow: hidden;
+    border: 2px solid #00ff99;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 50% 30%, #173326, #0b1510 65%);
+    box-shadow: 0 0 25px #00ff9920;
+}
+
+/* BACKGROUND EFFECT */
+
+#gameArea::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(#ffffff30 1px, transparent 1px);
+    background-size: 35px 35px;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.lane {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    border-right: 2px dashed #ffffff25;
+}
+
+.lane:nth-child(2) {
+    left: 50%;
+    border-right: none;
+}
+
+/* AIRPLANE */
+
+.plane {
+    position: absolute;
+    width: 46px;
+    height: 58px;
+}
+
+.plane-body {
+    position: absolute;
+    left: 17px;
+    top: 3px;
+    width: 12px;
+    height: 52px;
+    background: #00ff99;
+    border-radius: 50% 50% 20% 20%;
+    box-shadow: 0 0 12px #00ff9980;
+}
+
+.plane-wings {
+    position: absolute;
+    top: 22px;
+    width: 46px;
+    height: 13px;
+    background: #00ff99;
+    clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%);
+}
+
+.plane-tail {
+    position: absolute;
+    top: 42px;
+    left: 9px;
+    width: 28px;
+    height: 12px;
+    background: #00ff99;
+    clip-path: polygon(0 100%, 30% 0, 70% 0, 100% 100%);
+}
+
+/* PLAYER */
+
+#player {
+    position: absolute;
+    bottom: 20px;
+    left: 25%;
+    transform: translateX(-50%);
+    z-index: 5;
+}
+
+/* ENEMY */
+
+.enemy {
+    position: absolute;
+    width: 46px;
+    height: 58px;
+    transform: rotate(180deg);
+    z-index: 3;
+}
+
+.enemy .plane-body,
+.enemy .plane-wings,
+.enemy .plane-tail {
+    background: #ff4141;
+    box-shadow: 0 0 12px #ff414180;
+}
+
+/* AUTOMATIC BULLETS */
+
+.bullet {
+    position: absolute;
+    width: 8px;
+    height: 25px;
+    background: #fff900;
+    border: 1px solid white;
+    border-radius: 8px;
+    box-shadow:
+        0 0 8px #ffff00,
+        0 0 18px #ff9900;
+    z-index: 10;
+}
+
+/* GAME MESSAGE */
+
+#message {
+    text-align: center;
+    color: #00ff99;
+    margin: 15px;
+    font-weight: bold;
+    min-height: 20px;
+}
+
+/* CONTROLS */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 18px auto;
+}
+
+.control-btn {
+    width: 110px;
+    font-size: 15px;
+    padding: 16px 10px;
+    touch-action: none;
+}
+
+.start-btn {
+    display: block;
+    margin: 15px auto;
+    width: 200px;
+    background: #00ff99;
+    color: #07110b;
+    border: none;
+    font-size: 15px;
+}
+
+.instructions {
+    text-align: center;
+    color: #81948a;
+    font-size: 12px;
+    line-height: 2;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #68766e;
+    font-size: 12px;
+}
+
+@media(max-width: 450px) {
+    .page {
+        padding: 10px;
+    }
+
+    #gameArea {
+        height: 520px;
+    }
+
+    .stat-box {
+        min-width: 95px;
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>MY WORLD</h1>
+    <p>WELCOME TO MY PERSONAL WEBSITE</p>
+</header>
+
+<nav>
+    <button onclick="showPage('profile')">MY PROFILE</button>
+    <button onclick="showPage('game')">MY GAME</button>
+</nav>
+
+<!-- PROFILE PAGE -->
+
+<section id="profile" class="page active">
+
+<div class="profile">
+
+    <h2>ABOUT ME</h2>
+
+    <p>Hello! My name is Myat Min Thaw.</p>
+    <p>Welcome to my personal website.</p>
+
+    <h2>PERSONAL INFORMATION</h2>
+
+    <p>Name: Myat Min Thaw</p>
+    <p>Age: 14 Years Old</p>
+    <p>School: BEHS (5) Mayangone</p>
+    <p>Grade: 8</p>
+    <p>Family Members: 5</p>
+    <p>Height: Approximately 5 Feet 10 Inches</p>
+
+    <h2>MY FAVORITES</h2>
+
+    <span class="tag">Black Color</span>
+    <span class="tag">Exercise</span>
+    <span class="tag">Cooking</span>
+    <span class="tag">Animals</span>
+    <span class="tag">Cats</span>
+    <span class="tag">Gaming</span>
+
+    <h2>MY SKILLS</h2>
+
+    <p>I enjoy doing exercise.</p>
+    <p>I can cook a little.</p>
+    <p>I want to improve my English.</p>
+    <p>I love cats and all animals.</p>
+
+    <h2>MY GOALS</h2>
+
+    <p>
+        I want to become a better person,
+        learn new skills and create amazing things.
+    </p>
+
+</div>
+</section>
+
+<!-- GAME PAGE -->
+
+<section id="game" class="page">
+
+    <div class="game-heading">
+        <h2>AIRPLANE SHOOTER</h2>
+        <p>Move your airplane and destroy enemies!</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-box">
+            <small>SCORE</small>
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="stat-box">
+            <small>BEST SCORE</small>
+            <strong id="bestScore">0</strong>
+        </div>
+
+    </div>
+
+    <div id="gameArea">
+
+        <div class="lane"></div>
+        <div class="lane"></div>
+
+        <div id="player" class="plane">
+            <div class="plane-body"></div>
+            <div class="plane-wings"></div>
+            <div class="plane-tail"></div>
+        </div>
+
+    </div>
+
+    <div id="message">
+        Press START GAME to begin!
+    </div>
+
+    <div class="controls">
+
+        <button class="control-btn"
+                onclick="moveLeft()">
+            LEFT
+        </button>
+
+        <button class="control-btn"
+                onclick="moveRight()">
+            RIGHT
+        </button>
+
+    </div>
+
+    <button class="start-btn" onclick="startGame()">
+        START / RESTART
+    </button>
+
+    <div class="instructions">
+        Automatic Shooting: ON<br>
+        Keyboard: LEFT / RIGHT or A / D<br>
+        Mobile: Use LEFT and RIGHT buttons
+    </div>
+
+</section>
+
+<footer>
+    © 2026 MY WORLD | CREATED BY MYAT MIN THAW
+</footer>
+
+<script>
+
+/* PAGE SYSTEM */
+
+function showPage(name) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(name).classList.add("active");
+
+}
+
+
+/* GAME VARIABLES */
+
+const area = document.getElementById("gameArea");
+const player = document.getElementById("player");
+
+let lane = 0;
+let score = 0;
+let bestScore = 0;
+let running = false;
+
+let enemies = [];
+let bullets = [];
+
+let gameLoop = null;
+let spawnLoop = null;
+let fireLoop = null;
+
+let enemySpeed = 3;
+
+
+/* PLAYER */
+
+function updatePlayer() {
+    player.style.left = lane === 0 ? "25%" : "75%";
+}
+
+function moveLeft() {
+
+    if (!running) return;
+
+    lane = 0;
+    updatePlayer();
+
+}
+
+function moveRight() {
+
+    if (!running) return;
+
+    lane = 1;
+    updatePlayer();
+
+}
+
+
+/* AUTOMATIC SHOOTING */
+
+function autoShoot() {
+
+    if (!running) return;
+
+    const bullet = document.createElement("div");
+
+    bullet.className = "bullet";
+
+    // Bullet starts at the airplane position
+
+    bullet.style.left =
+        lane === 0
+        ? "calc(25% - 4px)"
+        : "calc(75% - 4px)";
+
+    bullet.style.bottom = "75px";
+
+    area.appendChild(bullet);
+
+    bullets.push({
+        element: bullet,
+        xLane: lane,
+        y: 75
+    });
+
+}
+
+
+/* ENEMY GENERATOR */
+
+function spawnEnemy() {
+
+    if (!running) return;
+
+    const enemy = document.createElement("div");
+
+    enemy.className = "enemy";
+
+    enemy.innerHTML = `
+        <div class="plane-body"></div>
+        <div class="plane-wings"></div>
+        <div class="plane-tail"></div>
+    `;
+
+    const enemyLane = Math.floor(Math.random() * 2);
+
+    enemy.style.left =
+        enemyLane === 0 ? "19%" : "69%";
+
+    enemy.style.top = "-60px";
+
+    area.appendChild(enemy);
+
+    enemies.push({
+        element: enemy,
+        y: -60,
+        lane: enemyLane
+    });
+
+}
+
+
+/* START GAME */
+
+function startGame() {
+
+    clearInterval(gameLoop);
+    clearInterval(spawnLoop);
+    clearInterval(fireLoop);
+
+    enemies.forEach(e => e.element.remove());
+    bullets.forEach(b => b.element.remove());
+
+    enemies = [];
+    bullets = [];
+
+    score = 0;
+    lane = 0;
+    enemySpeed = 3;
+
+    updatePlayer();
+
+    running = true;
+
+    document.getElementById("score").innerText = "0";
+
+    document.getElementById("message").innerText =
+        "MISSION STARTED!";
+
+    // Automatic shooting every 350ms
+
+    fireLoop = setInterval(autoShoot, 350);
+
+    // Create enemies
+
+    spawnLoop = setInterval(spawnEnemy, 1100);
+
+    // Main game loop
+
+    gameLoop = setInterval(updateGame, 25);
+
+}
+
+
+/* MAIN GAME LOOP */
+
+function updateGame() {
+
+    const height = area.clientHeight;
+
+    // ENEMY MOVEMENT
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+
+        const enemy = enemies[i];
+
+        enemy.y += enemySpeed;
+
+        enemy.element.style.top = enemy.y + "px";
+
+        // Collision with player
+
+        if (
+            enemy.y + 55 >= height - 75 &&
+            enemy.lane === lane
+        ) {
+
+            endGame();
+            return;
+
+        }
+
+        // Enemy leaves screen
+
+        if (enemy.y > height) {
+
+            enemy.element.remove();
+            enemies.splice(i, 1);
+
+        }
+
+    }
+
+
+    // BULLET MOVEMENT
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+
+        const bullet = bullets[i];
+
+        bullet.y += 10;
+
+        bullet.element.style.bottom =
+            bullet.y + "px";
+
+        let hit = false;
+
+        const bulletTop = height - bullet.y - 25;
+        const bulletBottom = height - bullet.y;
+
+        // BULLET COLLISION
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+
+            const enemy = enemies[j];
+
+            const enemyTop = enemy.y;
+            const enemyBottom = enemy.y + 55;
+
+            if (
+                bullet.xLane === enemy.lane &&
+                bulletTop < enemyBottom &&
+                bulletBottom > enemyTop
+            ) {
+
+                enemy.element.remove();
+                bullet.element.remove();
+
+                enemies.splice(j, 1);
+                bullets.splice(i, 1);
+
+                score += 10;
+
+                document.getElementById("score").innerText =
+                    score;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    document.getElementById("bestScore").innerText =
+                        bestScore;
+                }
+
+                hit = true;
+                break;
+
+            }
+
+        }
+
+        // REMOVE BULLET
+
+        if (!hit && bullet.y > height) {
+
+            bullet.element.remove();
+            bullets.splice(i, 1);
+
+        }
+
+    }
+
+}
+
+
+/* GAME OVER */
+
+function endGame() {
+
+    running = false;
+
+    clearInterval(gameLoop);
+    clearInterval(spawnLoop);
+    clearInterval(fireLoop);
+
+    document.getElementById("message").innerText =
+        "GAME OVER! FINAL SCORE: " + score;
+
+}
+
+
+/* KEYBOARD CONTROL */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+
+        event.preventDefault();
+        moveLeft();
+
+    }
+
+    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+
+        event.preventDefault();
+        moveRight();
+
+    }
+
+});
+
+
+/* INITIAL DISPLAY */
+
+document.getElementById("bestScore").innerText = bestScore;
+
+</script>
+
+</body>
+</html>
